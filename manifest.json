@@ -2,7 +2,7 @@
   "name": "ZackFOMO.AI",
   "short_name": "ZackFOMO",
   "description": "OKR-driven sales news feed powered by Claude",
-  "start_url": "./okr-news-feed.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F5F2ED",
   "theme_color": "#1A1814",
