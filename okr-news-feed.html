@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZackFOMO.AI — OKR News Feed</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ZackFOMO.AI">
+<meta name="theme-color" content="#1A1814">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F2ED;
+    --surface: #FFFFFF;
+    --surface2: #EEEBE4;
+    --ink: #1A1814;
+    --ink2: #6B6760;
+    --ink3: #A09D99;
+    --accent: #1A1814;
+    --green: #1C6B4A;
+    --green-bg: #E8F5EE;
+    --amber: #7A4F00;
+    --amber-bg: #FDF3E3;
+    --purple: #3D2D8A;
+    --purple-bg: #EEEAF9;
+    --red: #8A1C1C;
+    --red-bg: #FAEAEA;
+    --blue: #1C3D8A;
+    --blue-bg: #EAF0FD;
+    --border: rgba(26,24,20,0.10);
+    --border-strong: rgba(26,24,20,0.18);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Layout */
+  .app { display: flex; min-height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--ink3);
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-nav {
+    padding: 16px 12px;
+    flex: 1;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--ink2);
+    font-size: 13px;
+    font-weight: 400;
+    transition: background 0.15s, color 0.15s;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--ink); }
+  .nav-item.active { background: var(--ink); color: #fff; font-weight: 500; }
+  .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+  .sidebar-section-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink3);
+    padding: 16px 10px 6px;
+  }
+
+  .topic-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border-radius: 20px;
+    padding: 4px 10px 4px 8px;
+    font-size: 11px;
+    color: var(--ink2);
+    margin: 3px 4px 3px 0;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: none;
+  }
+  .topic-chip:hover { background: var(--border); }
+  .topic-chip.active { background: var(--ink); color: #fff; }
+  .topic-chip .remove { opacity: 0.5; font-size: 12px; }
+
+  .add-topic {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 0 0 4px;
+  }
+  .add-topic input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    outline: none;
+  }
+  .add-topic input:focus { border-color: var(--ink); }
+  .add-topic button {
+    padding: 6px 10px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* Main content */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Topbar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+  .topbar-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+  .topbar-subtitle { font-size: 12px; color: var(--ink3); margin-top: 1px; }
+
+  .generate-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .generate-btn:hover { opacity: 0.85; }
+  .generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .generate-btn .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .generate-btn.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Content area */
+  .content { padding: 24px 28px; flex: 1; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface2);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--ink2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Feed view */
+  .feed-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .feed-date { font-size: 12px; color: var(--ink3); }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    border: 1px solid var(--border-strong);
+    background: none;
+    cursor: pointer;
+    color: var(--ink2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .filter-pill.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* News cards */
+  .news-grid { display: flex; flex-direction: column; gap: 14px; }
+
+  .news-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    animation: fadeIn 0.4s ease both;
+  }
+  .news-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); border-color: var(--border-strong); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
+  .tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+  .tag-hot { background: var(--red-bg); color: var(--red); }
+  .tag-reg { background: var(--green-bg); color: var(--green); }
+  .tag-infra { background: var(--purple-bg); color: var(--purple); }
+  .tag-market { background: var(--amber-bg); color: var(--amber); }
+  .tag-ai { background: var(--blue-bg); color: var(--blue); }
+
+  .card-date { font-size: 11px; color: var(--ink3); flex-shrink: 0; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--ink); line-height: 1.4; margin-bottom: 8px; font-family: 'DM Serif Display', serif; letter-spacing: -0.2px; }
+  .card-body { font-size: 13px; color: var(--ink2); line-height: 1.65; margin-bottom: 14px; }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .okr-tags { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .okr-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    color: var(--ink2);
+    border: 1px solid var(--border);
+  }
+
+  .card-actions { display: flex; gap: 6px; }
+  .action-btn {
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: none;
+    cursor: pointer;
+    color: var(--ink2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .action-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .action-btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .action-btn.primary:hover { opacity: 0.8; }
+
+  /* Relevance bar */
+  .relevance-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .relevance-label { font-size: 10px; color: var(--ink3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .relevance-bar { flex: 1; height: 3px; background: var(--surface2); border-radius: 2px; max-width: 80px; }
+  .relevance-fill { height: 100%; border-radius: 2px; background: var(--green); }
+
+  /* Empty / loading states */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink3);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; font-family: 'DM Serif Display', serif; }
+  .empty-body { font-size: 13px; line-height: 1.6; }
+
+  .loading-state { display: flex; flex-direction: column; gap: 14px; }
+  .skeleton {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .sk-line { height: 12px; background: var(--surface2); border-radius: 4px; margin-bottom: 10px; }
+  .sk-title { width: 80%; height: 18px; background: var(--surface2); border-radius: 4px; margin-bottom: 12px; }
+
+  /* OKR Config view */
+  .config-header { margin-bottom: 24px; }
+  .config-title { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -0.3px; margin-bottom: 4px; }
+  .config-sub { font-size: 13px; color: var(--ink3); }
+
+  .okr-objective {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .okr-obj-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .okr-badge {
+    width: 28px; height: 28px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .okr-obj-title {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    width: 100%;
+  }
+  .delete-obj-btn {
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--ink3);
+    font-size: 16px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1;
+  }
+  .delete-obj-btn:hover { background: var(--red-bg); color: var(--red); }
+
+  .okr-krs { padding: 12px 20px 16px; }
+  .kr-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .kr-label { font-size: 11px; font-weight: 500; color: var(--ink3); padding-top: 9px; min-width: 32px; letter-spacing: 0.03em; }
+  .kr-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    outline: none;
+    line-height: 1.4;
+    resize: none;
+    min-height: 36px;
+  }
+  .kr-input:focus { border-color: var(--ink); background: var(--surface); }
+  .delete-kr-btn {
+    border: none; background: none; cursor: pointer;
+    color: var(--ink3); font-size: 14px; padding: 8px 4px;
+    line-height: 1; border-radius: 4px;
+  }
+  .delete-kr-btn:hover { color: var(--red); }
+
+  .add-kr-btn {
+    font-size: 12px; color: var(--ink3); background: none; border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-sm); padding: 7px 14px; cursor: pointer; width: 100%;
+    font-family: 'DM Sans', sans-serif; margin-top: 4px;
+    transition: all 0.15s;
+  }
+  .add-kr-btn:hover { color: var(--ink); border-color: var(--ink); }
+
+  .add-obj-btn {
+    width: 100%; padding: 12px; border: 1px dashed var(--border-strong);
+    border-radius: var(--radius); background: none; cursor: pointer;
+    font-size: 13px; color: var(--ink2); font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .add-obj-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--surface); }
+
+  .save-config-btn {
+    margin-top: 20px; padding: 11px 24px;
+    background: var(--ink); color: #fff; border: none; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .save-config-btn:hover { opacity: 0.85; }
+
+  /* Action output modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(26,24,20,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    width: 100%; max-width: 560px;
+    max-height: 80vh; overflow-y: auto;
+    padding: 28px;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  .modal-title { font-family: 'DM Serif Display', serif; font-size: 18px; letter-spacing: -0.3px; }
+  .modal-close { border: none; background: none; font-size: 20px; cursor: pointer; color: var(--ink3); padding: 0 4px; line-height: 1; }
+  .modal-content {
+    font-size: 13px; color: var(--ink2); line-height: 1.75;
+    white-space: pre-wrap;
+    background: var(--bg); border-radius: var(--radius-sm);
+    padding: 16px;
+    min-height: 80px;
+  }
+  .modal-loading { display: flex; align-items: center; gap: 10px; color: var(--ink3); font-size: 13px; padding: 16px; }
+  .modal-loading .spinner { width: 16px; height: 16px; border: 2px solid var(--border-strong); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .copy-btn {
+    margin-top: 14px; padding: 8px 16px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: none; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    color: var(--ink2); transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* API Key banner */
+  .api-banner {
+    background: var(--amber-bg);
+    border-bottom: 1px solid rgba(122,79,0,0.15);
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--amber);
+  }
+  .api-banner input {
+    flex: 1; max-width: 340px;
+    padding: 6px 10px;
+    border: 1px solid rgba(122,79,0,0.3);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    background: #fff;
+    color: var(--ink);
+    outline: none;
+  }
+  .api-banner input:focus { border-color: var(--amber); }
+  .api-save-btn {
+    padding: 6px 14px;
+    background: var(--amber);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .api-banner.hidden { display: none; }
+  .api-key-display {
+    font-size: 11px; color: var(--green); cursor: pointer;
+    text-decoration: underline; text-underline-offset: 2px;
+  }
+
+  /* Mobile PWA styles */
+  @media (max-width: 768px) {
+    .sidebar {
+      width: 100%;
+      height: auto;
+      position: relative;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px; }
+    .sidebar-section-label { width: 100%; margin-top: 8px; }
+    .nav-item { flex: 0 0 auto; }
+    .app { flex-direction: column; }
+    .main { margin-left: 0; }
+    .topbar { padding: 14px 16px; }
+    .content { padding: 16px; }
+    .add-topic { flex-wrap: nowrap; }
+    .news-card { padding: 16px; }
+    .card-actions { flex-direction: column; gap: 4px; }
+    .action-btn { font-size: 11px; padding: 6px 10px; }
+    .modal { padding: 20px; margin: 0 8px; }
+    .topbar-title { font-size: 18px; }
+    .generate-btn { padding: 9px 14px; font-size: 12px; }
+    .api-banner { flex-wrap: wrap; padding: 10px 16px; gap: 8px; }
+    .api-banner input { max-width: 100%; flex: 1 1 200px; }
+  }
+
+  /* Safe area for iPhone notch/home bar */
+  @supports (padding: env(safe-area-inset-bottom)) {
+    .main { padding-bottom: env(safe-area-inset-bottom); }
+    #install-banner, #ios-banner { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  }
+
+</style>
+</head>
+<body>
+
+
+<div id="install-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1814;color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;align-items:center;gap:12px;z-index:200;box-shadow:0 4px 24px rgba(0,0,0,0.3);font-family:'DM Sans',sans-serif;max-width:90vw;">
+  <span>📲 安装 ZackFOMO.AI 到桌面</span>
+  <button onclick="installApp()" style="padding:7px 16px;background:#fff;color:#1A1814;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;">安装</button>
+  <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:16px;padding:0 4px;">×</button>
+</div>
+
+<div id="ios-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1A1814;color:#fff;padding:14px 20px;border-radius:12px;font-size:13px;z-index:200;box-shadow:0 4px 24px rgba(0,0,0,0.3);font-family:'DM Sans',sans-serif;max-width:88vw;line-height:1.6;text-align:center;">
+  <div style="margin-bottom:8px;font-weight:500;">在 iPhone 上安装 ZackFOMO.AI</div>
+  <div style="font-size:12px;color:rgba(255,255,255,0.7)">点击底部 <strong style="color:#fff">分享按钮 ⎙</strong>，然后选择<br><strong style="color:#fff">「添加到主屏幕」</strong></div>
+  <button onclick="document.getElementById('ios-banner').style.display='none'" style="margin-top:10px;background:rgba(255,255,255,0.15);border:none;color:#fff;padding:6px 20px;border-radius:8px;cursor:pointer;font-size:12px;font-family:'DM Sans',sans-serif;">知道了</button>
+</div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">ZackFOMO.AI</div>
+      <div class="logo-sub">Powered by Claude</div>
+    </div>
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="switchView('feed')" id="nav-feed">
+        <span class="nav-icon">◈</span> News Feed
+      </button>
+      <button class="nav-item" onclick="switchView('okr')" id="nav-okr">
+        <span class="nav-icon">◎</span> OKR 配置
+      </button>
+
+      <div class="sidebar-section-label">关注话题</div>
+      <div id="topic-chips"></div>
+      <div class="add-topic">
+        <input type="text" id="topic-input" placeholder="添加话题..." onkeydown="if(event.key==='Enter')addTopic()">
+        <button onclick="addTopic()">+</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="api-banner" id="api-banner">
+      <span>🔑 输入 Anthropic API Key：</span>
+      <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." />
+      <button class="api-save-btn" onclick="saveApiKey()">保存</button>
+      <span style="color:var(--ink3);font-size:11px">仅保存在本地浏览器，不会上传</span>
+    </div>
+    <div class="api-banner hidden" id="api-set-banner">
+      <span>✓ API Key 已设置</span>
+      <span class="api-key-display" onclick="resetApiKey()">重新设置</span>
+    </div>
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="view-title">News Feed</div>
+        <div class="topbar-subtitle" id="view-sub">今日与你 OKR 相关的行业动态</div>
+      </div>
+      <button class="generate-btn" id="gen-btn" onclick="generateFeed()">
+        <div class="spinner"></div>
+        <span id="gen-btn-text">⟳ 生成简报</span>
+      </button>
+    </div>
+
+    <div class="content">
+      <!-- Feed view -->
+      <div class="view active" id="view-feed">
+        <div class="feed-meta">
+          <div class="feed-date" id="feed-date"></div>
+          <div class="filter-row" id="filter-row"></div>
+        </div>
+        <div id="feed-content">
+          <div class="empty-state">
+            <div class="empty-icon">◈</div>
+            <div class="empty-title">还没有简报</div>
+            <div class="empty-body">点击右上角「生成简报」，<br>Claude 会根据你的 OKR 和关注话题搜索相关新闻。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OKR Config view -->
+      <div class="view" id="view-okr">
+        <div class="config-header">
+          <div class="config-title">Q2 OKR 配置</div>
+          <div class="config-sub">这些 OKR 会用于新闻匹配和 pitch 生成</div>
+        </div>
+        <div id="okr-editor"></div>
+        <button class="add-obj-btn" onclick="addObjective()">+ 添加 Objective</button>
+        <br>
+        <button class="save-config-btn" onclick="saveOKRs()">保存配置</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">生成内容</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body">
+      <div class="modal-loading"><div class="spinner"></div>Claude 正在生成...</div>
+    </div>
+    <button class="copy-btn" id="copy-btn" style="display:none" onclick="copyModal()">复制内容</button>
+  </div>
+</div>
+
+<script>
+
+// ── API Key ────────────────────────────────────────────────────────────────
+function getApiKey() {
+  return localStorage.getItem('sales_intel_api_key') || '';
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-')) {
+    alert('请输入有效的 API Key（以 sk- 开头）');
+    return;
+  }
+  localStorage.setItem('sales_intel_api_key', key);
+  document.getElementById('api-banner').classList.add('hidden');
+  document.getElementById('api-set-banner').classList.remove('hidden');
+}
+
+function resetApiKey() {
+  localStorage.removeItem('sales_intel_api_key');
+  document.getElementById('api-banner').classList.remove('hidden');
+  document.getElementById('api-set-banner').classList.add('hidden');
+  document.getElementById('api-key-input').value = '';
+}
+
+function checkApiKey() {
+  const key = getApiKey();
+  if (key) {
+    document.getElementById('api-banner').classList.add('hidden');
+    document.getElementById('api-set-banner').classList.remove('hidden');
+  }
+}
+
+// ── State ──────────────────────────────────────────────────────────────────
+let topics = ['香港稳定币', 'Stablecoin payments', 'AI sales', 'Fintech', '跨境支付'];
+let activeFilter = 'all';
+let currentCards = [];
+
+let okrs = [
+  {
+    id: 'O1', title: 'AI + Product',
+    krs: [
+      'Low touch clients automation: From SOP to Standard Product: convert ≥2 internal operating procedures into repeatable, productized workflows',
+      'From standard drive → data drive → AI driven: establish a unified data layer across all products by end of Q2, with ≥1 AI-powered feature in production',
+      'New Development Center delivers first AI-integrated module',
+      'iBiz → Payment → Capbridge 1X: all products reach v1.0 with documented scalability standard; each product has a defined AI integration roadmap',
+      'Complete pending Q1 launches: JPM, BOC, SGB, ClearBank / OpenPay — all live with production traffic by Jun 30',
+      'V1 × V2 cross-team collaboration: ≥1 jointly shipped feature or shared infrastructure component'
+    ]
+  },
+  {
+    id: 'O2', title: 'AI + Business',
+    krs: [
+      'AI leads generation agent: complete case study with measurable output — leads sourced, conversion rate, time saved vs manual',
+      'Data-driven client dashboard live: real-time tracking of onboarding status, deposit, and volume per client across all active accounts',
+      'High touch client: Push revenue to a new Q2 high, building on the Q1 formula (monthly onboarding × active clients × deposit × volume)',
+      'Publish ≥2 key client industry case studies (Fund, Corp Sec, etc.) as sales collateral and brand proof points',
+      'FOMO × Capbridge cross-sell: structured campaign live with AI-assisted targeting; track conversion rate and incremental AUM'
+    ]
+  },
+  {
+    id: 'O3', title: 'AI + People',
+    krs: [
+      'Workforce Size ≈ Target Output / (Individual Efficiency × AI Multiplier) — establish baseline metrics in Apr; demonstrate the ratio holds or improves by Jun without headcount growth',
+      'AI knowledge into action: every team member completes ≥1 documented AI workflow that replaces a recurring manual task',
+      'Industry presence: participate in ≥5 industry events; at least one generates measurable group brand output',
+      'Overseas expansion: HK and China R&D 2.0 operational with defined output targets'
+    ]
+  }
+];
+
+// ── Init ───────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  checkApiKey();
+  // iOS install prompt
+  const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+  const isInStandalone = window.navigator.standalone;
+  if (isIos && !isInStandalone) {
+    setTimeout(() => {
+      document.getElementById('ios-banner').style.display = 'block';
+    }, 2000);
+  }
+
+  const saved = localStorage.getItem('sales_intel_okrs');
+  if (saved) okrs = JSON.parse(saved);
+  const savedTopics = localStorage.getItem('sales_intel_topics');
+  if (savedTopics) topics = JSON.parse(savedTopics);
+  renderTopics();
+  renderOKREditor();
+  updateFeedDate();
+});
+
+function updateFeedDate() {
+  const now = new Date();
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('feed-date').textContent =
+    `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${days[now.getDay()]}`;
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────
+function switchView(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  document.getElementById('nav-' + view).classList.add('active');
+  const titles = { feed: ['News Feed', '今日与你 OKR 相关的行业动态'], okr: ['OKR 配置', '编辑你的 Q2 目标'] };
+  document.getElementById('view-title').textContent = titles[view][0];
+  document.getElementById('view-sub').textContent = titles[view][1];
+  document.getElementById('gen-btn').style.display = view === 'feed' ? 'flex' : 'none';
+}
+
+// ── Topics ─────────────────────────────────────────────────────────────────
+function renderTopics() {
+  const container = document.getElementById('topic-chips');
+  container.innerHTML = topics.map((t, i) => `
+    <button class="topic-chip" onclick="toggleTopic(${i})" id="topic-${i}">
+      ${t} <span class="remove" onclick="removeTopic(event,${i})">×</span>
+    </button>
+  `).join('');
+}
+
+function toggleTopic(i) {
+  document.querySelectorAll('.topic-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('topic-' + i)?.classList.toggle('active');
+}
+
+function addTopic() {
+  const input = document.getElementById('topic-input');
+  const val = input.value.trim();
+  if (!val) return;
+  topics.push(val);
+  localStorage.setItem('sales_intel_topics', JSON.stringify(topics));
+  input.value = '';
+  renderTopics();
+}
+
+function removeTopic(e, i) {
+  e.stopPropagation();
+  topics.splice(i, 1);
+  localStorage.setItem('sales_intel_topics', JSON.stringify(topics));
+  renderTopics();
+}
+
+// ── OKR Editor ────────────────────────────────────────────────────────────
+function renderOKREditor() {
+  const container = document.getElementById('okr-editor');
+  container.innerHTML = okrs.map((obj, oi) => `
+    <div class="okr-objective">
+      <div class="okr-obj-header">
+        <div class="okr-badge">${obj.id}</div>
+        <input class="okr-obj-title" value="${escHtml(obj.title)}" onchange="okrs[${oi}].title=this.value" placeholder="Objective 名称">
+        <button class="delete-obj-btn" onclick="deleteObjective(${oi})">×</button>
+      </div>
+      <div class="okr-krs" id="krs-${oi}">
+        ${obj.krs.map((kr, ki) => `
+          <div class="kr-row">
+            <span class="kr-label">KR${ki+1}</span>
+            <textarea class="kr-input" rows="2" onchange="okrs[${oi}].krs[${ki}]=this.value">${escHtml(kr)}</textarea>
+            <button class="delete-kr-btn" onclick="deleteKR(${oi},${ki})">×</button>
+          </div>
+        `).join('')}
+        <button class="add-kr-btn" onclick="addKR(${oi})">+ 添加 KR</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addObjective() {
+  const id = 'O' + (okrs.length + 1);
+  okrs.push({ id, title: '新 Objective', krs: [''] });
+  renderOKREditor();
+}
+
+function deleteObjective(i) {
+  okrs.splice(i, 1);
+  renderOKREditor();
+}
+
+function addKR(oi) {
+  okrs[oi].krs.push('');
+  renderOKREditor();
+}
+
+function deleteKR(oi, ki) {
+  okrs[oi].krs.splice(ki, 1);
+  renderOKREditor();
+}
+
+function saveOKRs() {
+  // Sync textarea values before saving
+  document.querySelectorAll('.kr-input').forEach(ta => {
+    const match = ta.closest('.okr-krs')?.id?.match(/krs-(\d+)/);
+    if (!match) return;
+    const oi = parseInt(match[1]);
+    const ki = Array.from(ta.closest('.okr-krs').querySelectorAll('.kr-input')).indexOf(ta);
+    if (okrs[oi] && okrs[oi].krs[ki] !== undefined) okrs[oi].krs[ki] = ta.value;
+  });
+  localStorage.setItem('sales_intel_okrs', JSON.stringify(okrs));
+  const btn = document.querySelector('.save-config-btn');
+  btn.textContent = '✓ 已保存';
+  setTimeout(() => btn.textContent = '保存配置', 1500);
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Feed Generation ────────────────────────────────────────────────────────
+async function generateFeed() {
+  if (!getApiKey()) {
+    alert('请先在顶部输入 Anthropic API Key');
+    return;
+  }
+  const btn = document.getElementById('gen-btn');
+  const btnText = document.getElementById('gen-btn-text');
+  btn.disabled = true;
+  btn.classList.add('loading');
+  btnText.textContent = '生成中...';
+
+  showLoadingSkeletons();
+
+  const okrSummary = okrs.map(o =>
+    `${o.id}: ${o.title}\n` + o.krs.map((kr,i) => `  KR${i+1}: ${kr}`).join('\n')
+  ).join('\n\n');
+
+  const topicStr = topics.join('、');
+  const today = new Date().toLocaleDateString('zh-CN', {year:'numeric',month:'long',day:'numeric'});
+
+  const prompt = `你是一个专业的 B2B 销售情报分析师。今天是 ${today}。
+
+用户的 Q2 OKR：
+${okrSummary}
+
+用户关注的话题：${topicStr}
+
+请使用 web_search 工具搜索最近 1-2 周内上述话题相关的重大新闻，然后返回一个 JSON 数组（不要有任何其他文字和 markdown 代码块），格式如下：
+
+[
+  {
+    "title": "新闻标题（中文，简洁有力，15字以内）",
+    "body": "新闻摘要（中文，2-3句话，说明事件内容和对行业的影响）",
+    "date": "发布日期（如：4月8日）",
+    "tags": ["tag1", "tag2"],
+    "tagTypes": ["hot/reg/infra/market/ai", ...],
+    "relevantOKRs": ["O1-KR5", "O2-KR3"],
+    "relevance": 85,
+    "actionPrompt": "帮我基于这条新闻写一段针对[具体客户类型]的 outreach 开场白",
+    "pitchPrompt": "帮我整理一个基于这条新闻的 2 分钟 pitch 框架"
+  }
+]
+
+要求：
+- 返回 4-6 条最相关的新闻
+- tags 是简短的中文标签（2-4字）
+- tagTypes 对应每个 tag 的类型：hot=紧急/重要, reg=监管, infra=基础设施, market=市场, ai=人工智能
+- relevantOKRs 写具体的 KR 编号（如 O1-KR5、O2-KR1），最多3个
+- relevance 是与 OKR 相关度评分 1-100
+- 按相关度从高到低排序
+- 只返回 JSON 数组，不要任何其他文字`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': getApiKey(),
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    const textContent = data.content?.filter(b => b.type === 'text').map(b => b.text).join('');
+
+    let cards = [];
+    try {
+      const clean = textContent.replace(/```json|```/g, '').trim();
+      const jsonMatch = clean.match(/\[[\s\S]*\]/);
+      if (jsonMatch) cards = JSON.parse(jsonMatch[0]);
+    } catch(e) {
+      console.error('Parse error', e, textContent);
+    }
+
+    currentCards = cards;
+    renderCards(cards);
+    renderFilters(cards);
+  } catch(err) {
+    document.getElementById('feed-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">⚠</div>
+        <div class="empty-title">生成失败</div>
+        <div class="empty-body">请检查网络连接后重试。<br><small style="opacity:0.6">${err.message}</small></div>
+      </div>`;
+  }
+
+  btn.disabled = false;
+  btn.classList.remove('loading');
+  btnText.textContent = '⟳ 刷新简报';
+}
+
+function showLoadingSkeletons() {
+  document.getElementById('feed-content').innerHTML = `
+    <div class="loading-state">
+      ${[1,2,3].map(() => `
+        <div class="skeleton">
+          <div class="sk-line" style="width:30%"></div>
+          <div class="sk-title"></div>
+          <div class="sk-line"></div>
+          <div class="sk-line" style="width:70%"></div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function renderFilters(cards) {
+  const allOKRs = [...new Set(cards.flatMap(c => c.relevantOKRs || []).map(r => r.split('-')[0]))];
+  const row = document.getElementById('filter-row');
+  row.innerHTML = `<button class="filter-pill active" onclick="filterCards('all', this)">全部</button>` +
+    allOKRs.map(o => `<button class="filter-pill" onclick="filterCards('${o}', this)">${o}</button>`).join('');
+}
+
+function filterCards(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = filter === 'all' ? currentCards : currentCards.filter(c => (c.relevantOKRs||[]).some(r => r.startsWith(filter)));
+  renderCards(filtered);
+}
+
+function renderCards(cards) {
+  if (!cards || !cards.length) {
+    document.getElementById('feed-content').innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">◎</div>
+        <div class="empty-title">暂无相关新闻</div>
+        <div class="empty-body">尝试修改关注话题后重新生成。</div>
+      </div>`;
+    return;
+  }
+
+  const tagTypeClass = { hot:'tag-hot', reg:'tag-reg', infra:'tag-infra', market:'tag-market', ai:'tag-ai' };
+
+  document.getElementById('feed-content').innerHTML = `<div class="news-grid">` +
+    cards.map((card, i) => {
+      const tags = (card.tags||[]).map((t, ti) => {
+        const cls = tagTypeClass[(card.tagTypes||[])[ti]] || 'tag-ai';
+        return `<span class="tag ${cls}">${t}</span>`;
+      }).join('');
+
+      const okrTags = (card.relevantOKRs||[]).map(o => `<span class="okr-tag">${o}</span>`).join('');
+      const rel = card.relevance || 70;
+      const delay = i * 0.08;
+
+      return `
+        <div class="news-card" style="animation-delay:${delay}s">
+          <div class="card-header">
+            <div class="card-tags">${tags}</div>
+            <div class="card-date">${card.date || ''}</div>
+          </div>
+          <div class="relevance-row">
+            <span class="relevance-label">相关度</span>
+            <div class="relevance-bar"><div class="relevance-fill" style="width:${rel}%"></div></div>
+            <span style="font-size:10px;color:var(--ink3)">${rel}%</span>
+          </div>
+          <div class="card-title">${card.title}</div>
+          <div class="card-body">${card.body}</div>
+          <div class="card-footer">
+            <div class="okr-tags">${okrTags}</div>
+            <div class="card-actions">
+              <button class="action-btn" onclick="generateAction(${i}, 'outreach')">写 Outreach</button>
+              <button class="action-btn primary" onclick="generateAction(${i}, 'pitch')">生成 Pitch</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('') + '</div>';
+}
+
+// ── Action Generation ──────────────────────────────────────────────────────
+async function generateAction(cardIdx, type) {
+  if (!getApiKey()) { alert('请先设置 API Key'); return; }
+  const card = currentCards[cardIdx];
+  if (!card) return;
+
+  const isOutreach = type === 'outreach';
+  document.getElementById('modal-title').textContent = isOutreach ? '✉ Outreach 开场白' : '◈ Pitch 框架';
+  document.getElementById('modal-body').innerHTML = `<div class="modal-loading"><div class="spinner"></div>Claude 正在生成...</div>`;
+  document.getElementById('copy-btn').style.display = 'none';
+  document.getElementById('modal').classList.add('open');
+
+  const okrContext = (card.relevantOKRs||[]).map(ref => {
+    const [oid, krid] = ref.split('-');
+    const obj = okrs.find(o => o.id === oid);
+    if (!obj) return ref;
+    const kidx = krid ? parseInt(krid.replace('KR','')) - 1 : -1;
+    const kr = kidx >= 0 ? obj.krs[kidx] : '';
+    return `${ref}: ${kr}`;
+  }).join('\n');
+
+  const prompt = isOutreach
+    ? `基于以下新闻，帮我写一段专业的销售 outreach 开场白（中文，150字以内，适合发 LinkedIn/邮件，要自然不生硬）：
+
+新闻：${card.title} — ${card.body}
+
+相关 OKR：${okrContext}
+
+${card.actionPrompt || ''}`
+    : `基于以下新闻，帮我整理一个 2 分钟的 pitch 框架（中文，分点列出，包括：开场钩子、核心论点、与客户业务的连接、行动建议）：
+
+新闻：${card.title} — ${card.body}
+
+相关 OKR：${okrContext}
+
+${card.pitchPrompt || ''}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': getApiKey(),
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.filter(b => b.type === 'text').map(b => b.text).join('') || '生成失败，请重试';
+    document.getElementById('modal-body').innerHTML = `<div class="modal-content">${text}</div>`;
+    document.getElementById('copy-btn').style.display = 'block';
+  } catch(e) {
+    document.getElementById('modal-body').innerHTML = `<div class="modal-content" style="color:var(--red)">生成失败：${e.message}</div>`;
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function copyModal() {
+  const text = document.querySelector('.modal-content')?.textContent || '';
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✓ 已复制';
+    setTimeout(() => btn.textContent = '复制内容', 1500);
+  });
+}
+
+// Close modal on overlay click
+document.getElementById('modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('SW registered'))
+      .catch(err => console.log('SW failed:', err));
+  });
+}
+
+// Install prompt for Android
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+</script>
+
+</body>
+</html>
